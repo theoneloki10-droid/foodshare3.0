@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodShare - Reduce Food Waste</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="auth-hidden">
+
+    <!-- ===================================== -->
+    <!-- AUTHENTICATION OVERLAY -->
+    <!-- ===================================== -->
+    <div id="auth-overlay" class="auth-overlay">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fa-solid fa-leaf"></i>
+                <h2>Welcome to FoodShare</h2>
+                <p>Select your role to continue</p>
+            </div>
+            <div class="role-selection">
+                <button class="role-btn donor" onclick="login('donor')">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                    <span>Donor / Volunteer</span>
+                </button>
+                <button class="role-btn receiver" onclick="login('receiver')">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Receiver / NGO</span>
+                </button>
+                <button class="role-btn farmer" onclick="login('farmer')">
+                    <i class="fa-solid fa-tractor"></i>
+                    <span>Farmer / Recycle</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i> FoodShare
+        </div>
+        <div class="nav-links" id="main-nav">
+            <!-- Dynamic Nav Links Based on Role -->
+        </div>
+        <div class="user-profile">
+            <span id="user-role-badge" class="badge">Role</span>
+            <button onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="hero">
+        <h1>Reduce Food Waste – <span class="highlight">Share Food, Save Lives</span></h1>
+        <p>Connecting surplus food with communities and sustainable farming cycles.</p>
+    </header>
+
+    <main class="container">
+
+        <!-- DONOR SECTION -->
+        <section id="donor-view" class="role-section">
+            <div class="card form-card">
+                <h2><i class="fa-solid fa-plus-circle"></i> Create New Donation</h2>
+                <form id="donation-form">
+                    <div class="form-group">
+                        <label for="v-name">Volunteer Name</label>
+                        <input type="text" id="v-name" required placeholder="Your Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="v-phone">Phone Number</label>
+                        <input type="tel" id="v-phone" required placeholder="Contact Number">
+                    </div>
+                    <div class="form-group">
+                        <label for="v-event">Event Type</label>
+                        <select id="v-event" required>
+                            <option value="Wedding">Wedding</option>
+                            <option value="Festival">Festival</option>
+                            <option value="Party">Party</option>
+                            <option value="Function">Function</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="v-food-type">Food Type</label>
+                        <select id="v-food-type" required>
+                            <option value="Veg">Veg</option>
+                            <option value="Non-Veg">Non-Veg</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="v-quantity">Serves (qty)</label>
+                        <input type="number" id="v-quantity" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="v-location">Location</label>
+                        <input type="text" id="v-location" required placeholder="Address">
+                    </div>
+                    <div class="form-group">
+                        <label for="v-time">Expiry Time</label>
+                        <div class="time-picker-custom">
+                            <input type="time" id="v-time" required>
+                            <small>Food moves to Recycle Slot after this time</small>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="v-notes">Notes</label>
+                        <textarea id="v-notes" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="primary-btn full-width">Submit Donation</button>
+                </form>
+            </div>
+
+            <div class="active-listings">
+                <h3>My Active Donations</h3>
+                <div id="donor-active-list" class="donations-grid"></div>
+            </div>
+        </section>
+
+        <!-- RECEIVER SECTION -->
+        <section id="receiver-view" class="role-section">
+            <div class="available-food">
+                <h3><i class="fa-solid fa-utensils"></i> Fresh Food Available</h3>
+                <div id="receiver-food-list" class="donations-grid"></div>
+            </div>
+        </section>
+
+        <!-- FARMER SECTION -->
+        <section id="farmer-view" class="role-section">
+            <div class="recycle-slot">
+                <div class="section-header-flex">
+                    <h3><i class="fa-solid fa-recycle"></i> Recycle Slot (Expired Food)</h3>
+                    <span id="farmer-notify-count" class="notify-dot">0</span>
+                </div>
+                <p class="subtitle">Food that has expired for human consumption but is perfect for livestock or
+                    composting.</p>
+                <div id="farmer-recycle-list" class="donations-grid"></div>
+            </div>
+        </section>
+
+        <!-- HISTORY SECTION -->
+        <section id="history-view" class="role-section">
+            <div class="card history-card">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Application History</h3>
+                <div class="history-table-container">
+                    <table id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Event</th>
+                                <th>Item</th>
+                                <th>Action By</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
+
+    <script>
+        // --- Firebase Configuration ---
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        let messaging = null;
+
+        // --- Notification Permissions ---
+        if ("Notification" in window) {
+            Notification.requestPermission();
+        }
+
+        try {
+            messaging = firebase.messaging();
+        } catch (e) {
+            console.log("Messaging not supported.");
+        }
+
+        let currentActiveRole = 'guest';
+        let currentUser = null;
+        let donations = [];
+
+        // --- Real-Time Synchronization ---
+        function initRealTimeSync() {
+            // 1. Listen for ALL donations (for receivers & farmers)
+            db.collection("donations").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+                const newDonations = [];
+                let isInitialLoad = donations.length === 0;
+
+                snapshot.docChanges().forEach((change) => {
+                    const data = change.doc.data();
+                    if (change.type === "added" && !isInitialLoad) {
+                        // All receivers see new donations
+                        if (data.status === 'available') {
+                            showRealTimeNotification(
+                                `📢 New Food Available!`,
+                                `New food donation available for ${data.quantity} people near ${data.location}!`
+                            );
+                            playAlertSound();
+                        }
+                    } else if (change.type === "modified") {
+                        // Notify donor if their food is claimed
+                        if (data.status === 'claimed' && currentUser && data.donorId === currentUser.uid) {
+                            showRealTimeNotification(`✅ Donation Claimed!`, `Your ${data.foodType} has been claimed by a receiver.`);
+                        }
+                        // Notify everyone if food is expired (for recycle alerts)
+                        if (data.status === 'expired') {
+                            showRealTimeNotification(`♻️ Food Expired`, `${data.foodType} has moved to the Recycle Slot.`);
+                        }
+                    }
+                });
+
+                snapshot.forEach((doc) => {
+                    newDonations.push({ id: doc.id, ...doc.data() });
+                });
+
+                donations = newDonations;
+                checkExpiries(); // Automatic expiry check
+                renderDashboards();
+            });
+
+            // 2. Listen for Auth State
+            auth.onAuthStateChanged(async (user) => {
+                if (user) {
+                    const userDoc = await db.collection("users").doc(user.uid).get();
+                    if (userDoc.exists) {
+                        currentUser = { id: user.uid, uid: user.uid, ...userDoc.data() };
+                        updateUIForUser();
+                    }
+                } else {
+                    currentUser = null;
+                    document.body.classList.add('auth-hidden');
+                    document.getElementById('auth-overlay').style.display = 'flex';
+                }
+            });
+        }
+
+        // Automatic Expiry Trigger
+        function checkExpiries() {
+            const now = new Date();
+            donations.forEach(async (d) => {
+                if (d.status === 'available' && isExpired(d.expiry)) {
+                    await db.collection("donations").doc(d.id).update({ status: 'expired' });
+                }
+            });
+        }
+
+        function showRealTimeNotification(title, body) {
+            // 1. Show Toast
+            showNotification(body, 'success');
+
+            // 2. Show Browser Push Notification (if permission granted)
+            if (Notification.permission === "granted") {
+                new Notification(title, {
+                    body: body,
+                    icon: 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png'
+                });
+            }
+        }
+
+        function updateUIForUser() {
+            if (currentUser) {
+                document.getElementById('user-role-badge').innerHTML =
+                    `${currentUser.role.toUpperCase()} | <i class="fa-solid fa-star"></i> ${currentUser.points || 0}`;
+                if (currentActiveRole === 'guest') {
+                    login(currentUser.role, false);
+                }
+            }
+        }
+
+        // --- Core Routing & Auth ---
+        async function login(role, isNewRegistration = true) {
+            if (isNewRegistration) {
+                const email = prompt("Enter your Email:");
+                const password = prompt("Enter your Password (min 6 chars):");
+                if (!email || !password) return;
+
+                try {
+                    let userCredential;
+                    try {
+                        userCredential = await auth.signInWithEmailAndPassword(email, password);
+                    } catch (err) {
+                        userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                        const name = prompt("Enter your Full Name:");
+                        await db.collection("users").doc(userCredential.user.uid).set({
+                            name: name || "User",
+                            email: email,
+                            role: role,
+                            points: 10,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    }
+                    showNotification("Securely Logged In!", "success");
+                } catch (err) {
+                    showNotification(err.message, "warning");
+                    return;
+                }
+            }
+
+            currentActiveRole = role;
+            document.body.classList.remove('auth-hidden');
+            document.getElementById('auth-overlay').style.display = 'none';
+
+            renderNav();
+            renderDashboards();
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('main-nav');
+            if (currentActiveRole === 'donor') {
+                nav.innerHTML = `<a href="#" onclick="showSection('donor-view')"><i class="fa-solid fa-plus"></i> Donate</a>`;
+            } else if (currentActiveRole === 'receiver') {
+                nav.innerHTML = `<a href="#" onclick="showSection('receiver-view')"><i class="fa-solid fa-utensils"></i> Find Food</a>`;
+            } else if (currentActiveRole === 'farmer') {
+                nav.innerHTML = `<a href="#" onclick="showSection('farmer-view')"><i class="fa-solid fa-recycle"></i> Recycle Bin</a>`;
+            }
+            nav.innerHTML += `<a href="#" onclick="showSection('history-view')"><i class="fa-solid fa-clock"></i> History</a>`;
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.role-section').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+
+        // --- Volunteer/Donor Action ---
+        document.getElementById('donation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const donorData = {
+                donorName: currentUser ? currentUser.name : document.getElementById('v-name').value,
+                donorId: currentUser ? currentUser.id : 'anonymous',
+                phone: document.getElementById('v-phone').value,
+                event: document.getElementById('v-event').value,
+                foodType: document.getElementById('v-food-type').value,
+                quantity: document.getElementById('v-quantity').value,
+                location: document.getElementById('v-location').value,
+                expiry: document.getElementById('v-time').value,
+                notes: document.getElementById('v-notes').value,
+                status: 'available',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await db.collection("donations").add(donorData);
+                if (currentUser) {
+                    await db.collection("users").doc(currentUser.id).update({
+                        points: firebase.firestore.FieldValue.increment(5)
+                    });
+                }
+                showNotification('Donation live! +5 Eco-Points earned.', 'success');
+                e.target.reset();
+            } catch (err) {
+                showNotification('Connection Error.', 'warning');
+            }
+        });
+
+        // --- Rendering ---
+        function renderDashboards() {
+            const rList = document.getElementById('receiver-food-list');
+            const dList = document.getElementById('donor-active-list');
+            const fList = document.getElementById('farmer-recycle-list');
+
+            // Receiver View (Available Food)
+            if (rList) {
+                const available = donations.filter(d => d.status === 'available');
+                rList.innerHTML = available.length === 0 ? '<div class="glass-alert">No fresh food available currently.</div>' :
+                    available.map(d => `
+                        <div class="card glass-card">
+                            <h4><i class="fa-solid fa-bowl-food"></i> ${d.foodType}</h4>
+                            <p><strong>Qty:</strong> Serving ${d.quantity} people | <strong>Loc:</strong> ${d.location}</p>
+                            <p><strong>Exp:</strong> ${d.expiry}</p>
+                            <button class="primary-btn" onclick="claimFood('${d.id}')">Claim Food</button>
+                        </div>
+                    `).join('');
+            }
+
+            // Donor View (My Active)
+            if (dList) {
+                const myDonations = currentUser ? donations.filter(d => d.donorId === currentUser.id) : [];
+                dList.innerHTML = myDonations.length === 0 ? '<div class="glass-alert">You have no active donations.</div>' :
+                    myDonations.map(d => `
+                        <div class="card glass-card">
+                            <h4>${d.foodType} <span class="badge ${d.status}">${d.status.toUpperCase()}</span></h4>
+                            <p>${d.quantity} people - ${d.location}</p>
+                        </div>
+                    `).join('');
+            }
+
+            // Farmer View (Recycle Bin / Expired)
+            if (fList) {
+                const expired = donations.filter(d => d.status === 'expired');
+                fList.innerHTML = expired.length === 0 ? '<div class="glass-alert">Recycle bin is empty. No expired food globally.</div>' :
+                    expired.map(d => `
+                        <div class="card glass-card recycle-card">
+                            <h4><i class="fa-solid fa-recycle"></i> ${d.foodType}</h4>
+                            <p><strong>Qty:</strong> ${d.quantity} people | <strong>Expired:</strong> ${d.expiry}</p>
+                            <button class="farmer-btn" onclick="collectRecycle('${d.id}')">Collect for Compost</button>
+                        </div>
+                    `).join('');
+            }
+
+            renderHistory();
+        }
+
+        function isExpired(expiryTime) {
+            if (!expiryTime) return false;
+            const now = new Date();
+            const [hours, minutes] = expiryTime.split(':');
+            const exp = new Date();
+            exp.setHours(parseInt(hours), parseInt(minutes), 0);
+            return now > exp;
+        }
+
+        async function collectRecycle(id) {
+            try {
+                await db.collection("donations").doc(id).update({ status: 'recycled' });
+                showNotification('Collected for sustainable recycling!', 'success');
+            } catch (err) {
+                showNotification('Failed to update status.', 'warning');
+            }
+        }
+
+        async function claimFood(id) {
+            try {
+                await db.collection("donations").doc(id).update({
+                    status: 'claimed',
+                    receiverId: currentUser ? currentUser.id : 'anonymous'
+                });
+                if (currentUser) {
+                    await db.collection("users").doc(currentUser.id).update({
+                        points: firebase.firestore.FieldValue.increment(2)
+                    });
+                }
+                showNotification('Claimed! +2 Eco-Points.', 'success');
+            } catch (err) {
+                showNotification('Failed to claim.', 'warning');
+            }
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-body');
+            let filteredHistory = donations;
+
+            // Rule-based history view
+            if (currentActiveRole === 'receiver' && currentUser) {
+                // Show Receiver's claim history
+                filteredHistory = donations.filter(d => d.receiverId === currentUser.id);
+            } else if (currentActiveRole === 'donor' && currentUser) {
+                // Show Donor's post history
+                filteredHistory = donations.filter(d => d.donorId === currentUser.id);
+            } else if (currentActiveRole === 'farmer' && currentUser) {
+                // Show Farmer's collection history
+                filteredHistory = donations.filter(d => d.status === 'recycled');
+            }
+
+            tbody.innerHTML = filteredHistory.length === 0 ? '<tr><td colspan="5">No history records found.</td></tr>' :
+                filteredHistory.map(d => `
+                <tr>
+                    <td>${d.timestamp?.toDate().toLocaleTimeString() || 'Just now'}</td>
+                    <td>${d.status === 'available' ? 'Posted' : d.status.toUpperCase()}</td>
+                    <td>${d.foodType} (${d.quantity} people)</td>
+                    <td>${d.donorName}</td>
+                    <td><span class="badge ${d.status}">${d.status.toUpperCase()}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Utilities ---
+        function showNotification(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => toast.className = 'toast', 4000);
+        }
+
+        function playAlertSound() {
+            const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+            audio.play().catch(() => { });
+        }
+
+        function logout() {
+            auth.signOut();
+            window.location.reload();
+        }
+
+        window.onload = initRealTimeSync;
+    </script>
+</body>
+
+</html>

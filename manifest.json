@@ -1,0 +1,17 @@
+{
+    "name": "Eco-FoodShare Platform",
+    "short_name": "FoodShare",
+    "description": "Advanced Food Waste Management Platform",
+    "start_url": "index.html",
+    "display": "standalone",
+    "background_color": "#0d0221",
+    "theme_color": "#6a0dad",
+    "icons": [
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
